@@ -1,14 +1,14 @@
 // Dressing up. A holiday changes what the pet wears and what hangs in the room, in every scene.
 import * as T from './things.js';
 import { W } from './stage.js';
-import { line, oval } from './shapes.js';
+import { group, line, oval } from './shapes.js';
 
 const steady = n => { let v = n * 7919 % 233280; return () => (v = (v * 9301 + 49297) % 233280) / 233280; };
 const rope = (sag, from = -10) => { let d = `M${from} 14`; for (let x = from; x < W; x += 130) d += `q65 ${sag * 2} 130 0`; return d; };
 
 export const HOLIDAYS = {
   christmas: {
-    head: () => T.santa(), neck: () => T.scarf('#2F9E56', '#F4FBF5'),
+    head: () => T.santa(), neck: () => T.scarf('#2F9E56', '#F4FBF5'), end: () => T.scarfEnd('#2F9E56', '#F4FBF5'),
     room(film, dark) {
       const out = [line(rope(16), dark ? '#5A6478' : '#9AA5B8', 2.4)], colours = ['#FF6F7D', '#FFC83D', '#4C9BF5', '#40C463'], r = steady(5);
       for (let i = 0; i < 18; i++) { const x = 16 + i * 43, u = ((x + 10) % 130) / 130; out.push(film.part('bulb', [x, 14 + 4 * 16 * u * (1 - u)], T.bulb(colours[i % 4])).wave('fade', 1, .45, 8, i % 2 / 2)); }
@@ -28,7 +28,7 @@ export const HOLIDAYS = {
     },
   },
   spring: {
-    head: (year, kind) => (year - 4) % 12 === 7 && kind.name !== 'sheep' ? T.horns() : T.festive(), neck: () => T.scarf('#E5484D', '#FFC83D'),   // 2027 is a year of the goat
+    head: (year, kind) => (year - 4) % 12 === 7 && kind.name !== 'sheep' ? T.horns() : T.festive(), neck: () => T.scarf('#E5484D', '#FFC83D'), end: () => T.scarfEnd('#E5484D', '#FFC83D'),   // 2027 is a year of the goat
     room(film, dark) {
       const out = [line(rope(9), dark ? '#8A5A3A' : '#C98B6B', 2.4)];
       [[72, 52], [164, 44], [578, 46], [672, 53]].forEach(([x, y], i) => out.push(film.part('lantern', [x, y - 30], film.part('hang', [0, 0], `<g transform="translate(0 30)">${T.lantern()}</g>`).wave('turn', -4, 4, 4, i * .21))));
@@ -40,8 +40,8 @@ export const HOLIDAYS = {
 
 // returns what to hang in the room
 export function dress(film, pet, { holiday, year, birthday, dark }) {
-  const H = HOLIDAYS[holiday], put = (part, what) => part.inside.push(what);
-  if (birthday) put(pet.hat, T.cone()); else if (H) put(pet.hat, H.head(year, pet.kind));
-  if (H) put(pet.collar, H.neck(year, pet.kind));
+  const H = HOLIDAYS[holiday], put = (part, what) => part.inside.push(what), size = pet.kind.hatSize || 1;
+  if (birthday || H) { put(pet.hat, group(birthday ? T.cone() : H.head(year, pet.kind), size === 1 ? null : { transform: `scale(${size})` })); pet.stretch = 1.02; pet.crown = (birthday ? 57 : 50) * size - pet.kind.hatAt[1]; pet.tall = Math.max(pet.kind.tall, pet.crown); }
+  if (H) { pet.collar.inside.push(H.neck(year, pet.kind)); if (H.end) put(pet.drape, H.end()); }
   return H ? H.room(film, dark) : [];
 }

@@ -55,7 +55,8 @@ test('when the API is down the public page helps out', async () => {
   const fetch = async url => url.endsWith('/graphql') ? reply(502, 'x') : url.includes('/contributions') ? reply(200, '<td data-date="2026-06-15" id="a"></td><tool-tip for="a">2 contributions on June 15th.</tool-tip>')
     : url.includes('/search/') ? reply(500, 'x') : /users\/[^/]+$/.test(url) ? reply(200, { login: 'a', type: 'User', created_at: '2020-01-01T00:00:00Z' }) : reply(500, 'x');
   const f = await factsAbout('a', { token: 't', now: Date.parse('2026-06-15T12:00:00Z'), ...fast, fetch });
-  assert.deepEqual(f, { login: 'a', made: '2020-01-01T00:00:00Z', days: { '2026-06-15': 2 }, stars: [], merged: null, offset: 0 });
+  assert.match(f.source, /^the public pages of GitHub, because the API said: /);
+  assert.deepEqual(f, { login: 'a', made: '2020-01-01T00:00:00Z', days: { '2026-06-15': 2 }, stars: [], merged: null, offset: 0, source: f.source });
 });
 
 test('the line in the README', () => {

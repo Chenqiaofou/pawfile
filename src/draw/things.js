@@ -21,10 +21,10 @@ export const fish = (body = '#A67BF0', dark = '#8250DF') => path('M20 0L36-12Q33
 
 export const cushion = (dark) => { const [a, b] = dark ? ['#4A5488', '#5A659E'] : ['#8E9BD8', '#A9B4E6'];
   return rect(-104, -17, 208, 21, 10.5, a) + path('M-94-13Q0-23 94-13Q98-9 92-8Q0-14-92-8Q-98-9-94-13Z', b); };
-export const blanket = () => {
-  const d = 'M-66 0C-71-26-64-58-34-60C-10-61 14-60 28-56C40-50 40-20 36 0Q30 5 24 0T12 0 0 0-12 0-24 0-36 0-48 0-60 0Z';
-  return path(d, '#F2788C') + line('M-46-55Q-56-28-51-1M-20-59Q-25-28-21-1M8-58.5Q9-28 8-1', '#F99BAA', 5, { strokeLinecap: 'butt' }) + line('M-67-22Q-20-30 39-22', '#F99BAA', 5, { strokeLinecap: 'butt' }) + line('M26-55Q40-50 36-2', '#FFF3EC', 9);
-};
+// a blanket has the shape of who lies under it, and ends at the shoulders
+export const blanket = (id, shape) => `<clipPath id="${id}bed"><path d="M-110-100H26Q10-40 25 12H-110Z"/></clipPath><clipPath id="${id}bedIn"><path d="${shape}"/></clipPath>` + group(
+  soft(shape, '#EE7086', 8) + group(path('M-110-100H40V20H-110Z', '#F2788C') + line('M-52-80Q-62-30-54 10M-22-80Q-34-30-24 10', '#F99BAA', 5.5) + line('M-90-22Q-30-30 40-22M-90-44Q-30-54 40-46', '#F99BAA', 5.5), { clipPath: `url(#${id}bedIn)` })
+  + group(line('M21-102Q5-40 20 14', '#FFF3EC', 13), { clipPath: `url(#${id}bedIn)` }), { clipPath: `url(#${id}bed)` });
 
 export const bones = (c = '#FFFFFF', edge = '#B9A3D6') => [[edge, 4], [c, 0]].map(([colour, more]) => line('M-22 0H20M-6-9V9M3-8V8M11-6V6', colour, 4 + more) + soft('M20 0L30-8V8Z', colour, 3 + more) + oval(-26, 0, 9 + more / 2, 8 + more / 2, colour)).join('') + oval(-28, -1.5, 2.2, 2.2, edge);
 export const bone = (c = '#FFF3DC', edge = '#D9A867') => group(line('M-17 0H17', edge, 15) + [[-20, -6], [-20, 6], [20, -6], [20, 6]].map(([x, y]) => oval(x, y, 9, 9, edge)).join('') + line('M-17 0H17', c, 11) + [[-20, -6], [-20, 6], [20, -6], [20, 6]].map(([x, y]) => oval(x, y, 7, 7, c)).join('') + line('M-12 3H12', edge, 2.4));
@@ -47,17 +47,19 @@ export const wing = (a, b) => path('M0 0C3-17 22-20 21-8C20 0 10 2 0 0Z', a) + p
 export const flyBody = () => line('M0-6V7', '#4B3A57', 4) + line('M0-7Q-2-12-5-13M0-7Q2-12 5-13', '#4B3A57', 1.6);
 
 export const boxBack = () => path('M-82-74H82V-20H-82Z', '#A9713F');
-export const boxFlap = side => path(`M0-4H${-82 * side}L${-80 * side} 5H0Z`, '#DDA56B') + path(`M0 2H${-80.6 * side}L${-80 * side} 5H0Z`, '#C48A50');
+export const boxFlap = side => path(`M0-4H${-84.5 * side}V5H0Z`, '#DDA56B') + path(`M0 2H${-84.5 * side}V5H0Z`, '#C48A50');
 export const boxFront = () => path('M-86-76H86L82-3Q82 2 77 2H-77Q-82 2-82-3Z', '#CF9358') + path('M-86-76H86L85.4-66H-85.4Z', '#B97F47') + rect(-17, -76, 34, 26, 2, '#EBC48F')
   + `<g transform="translate(0 -26)">${oval(0, 5, 11, 8.5, '#9C6535')}${[[-13, -5], [-4.8, -11], [4.8, -11], [13, -5]].map(([x, y]) => oval(x, y, 4, 5, '#9C6535')).join('')}</g>`;
 
-// what they wear: hats stand on the head at 0,0, scarves go around the neck
-export const santa = () => path('M-34 2C-34-24-16-46 14-46C34-46 46-32 47-14L38-10C35-20 30-24 24-22C32-14 35-6 35 2Z', '#E5484D') + path('M-10-34C2-42 16-42 26-36', 'none', { stroke: '#F47C80', strokeWidth: 4, strokeLinecap: 'round' }) + oval(44, -10, 9, 9, '#FFFFFF') + rect(-41, -4, 82, 15, 7.5, '#FFFFFF');
-export const cone = () => path('M-22 4L-2-48Q0-52 2-48L22 4Q0 12-22 4Z', '#6C8BFF') + line('M-15.5-12Q0-5 11-17M-9-29Q0-25 6-33', '#FFE08A', 5) + [[-9, 0], [8, -2]].map(([x, y]) => oval(x, y, 3, 3, '#FFFFFF')).join('') + spark(12, '#FFC83D').replace('<path', '<path transform="translate(0 -52)"');
-export const tophat = () => rect(-24, -38, 48, 42, 5, '#39415C') + path('M-24-10H24V-1H-24Z', '#FFC83D') + rect(-36, -1, 72, 9, 4.5, '#39415C') + line('M-15-32V-15', '#59638A', 4);
-export const horns = () => [-1, 1].map(s => `<g transform="translate(${s * 23} 2) scale(${s} 1)">${path('M-11 4C-13-22 4-38 24-32C38-27 38-8 25-6C32-14 27-22 19-21C9-20 8-8 11 4Z', '#E9C58C') + line('M-6-10L4-7M-1-22L8-14M11-30L14-21M26-29L22-20', '#C79A58', 3)}</g>`).join('') + line('M-40 8Q0-10 40 8', '#E5484D', 7) + oval(0, -1, 7, 7, '#FFC83D') + oval(0, -1, 3, 3, '#E5484D');
-export const festive = () => path('M-34 4C-34-30-18-38 0-38S34-30 34 4Z', '#D93A40') + line('M0-36V-2M-18-30Q-22-14-20-2M18-30Q22-14 20-2', '#B92B31', 3) + rect(-40, -4, 80, 13, 6.5, '#FFC83D') + oval(0, -42, 8, 8, '#FFC83D');
-export const scarf = (a, b) => path('M-38 28C-20 46 20 46 38 28L42 42C24 60-24 60-42 42Z', a) + path('M8 46L30 42L36 72L18 76Z', a) + line('M16 65L33.5 61', b, 5) + line('M-22 40L-27 52M0 44V56M22 40L27 52', b, 5);
+// what they wear. Hats stand on the head at 0,0 and are small enough to fit between two ears: nothing reaches further than 22 to a side.
+// Scarves go around the neck
+export const santa = () => `<g transform="rotate(9)">${path('M-19 2C-18-18-10-36 9-43C17-45 21-40 18-34C15-25 18-12 19 2Z', '#E5484D') + line('M-10-17Q-6-28 3-34', '#F47C80', 3.4) + oval(17, -40, 7.4, 7.4, '#FFFFFF') + rect(-22, -4, 44, 11, 5.5, '#FFFFFF') + line('M-17 6.2Q0 8 17 6.2', '#C6D0E2', 2)}</g>`;
+export const cone = () => path('M-18 4L-2-42Q0-46 2-42L18 4Q0 10-18 4Z', '#6C8BFF') + line('M-12.5-10Q0-4 9-15M-7.5-25Q0-22 5-29', '#FFE08A', 4.4) + [[-8, 0], [7, -2]].map(([x, y]) => oval(x, y, 2.6, 2.6, '#FFFFFF')).join('') + spark(10.5, '#FFC83D').replace('<path', '<path transform="translate(0 -46)"');
+export const tophat = () => `<g transform="rotate(7)">${rect(-14.5, -31, 29, 34, 4, '#39415C') + path('M-14.5-8H14.5V0H-14.5Z', '#FFC83D') + rect(-22, -1, 44, 8, 4, '#39415C') + line('M-8.5-25V-13', '#69749E', 3.2)}</g>`;
+export const horns = () => [-1, 1].map(s => `<g transform="translate(${s * 9} 1) scale(${s} 1)">${path('M-6 2C-7-13-3-26 10-34Q14-35 13-31C8-22 7-10 7 2Z', '#F0D2A0') + line('M-5-6L6-4M-4-14L6-11M-1-22L8-18', '#C79A58', 2.6)}</g>`).join('') + line('M-19 5Q0-3 19 5', '#E5484D', 7) + oval(0, 1, 5.6, 5.6, '#FFC83D') + oval(0, 1, 2.2, 2.2, '#E5484D');
+export const festive = () => path('M-18 3C-19-18-10-27 0-27S19-18 18 3Z', '#D93A40') + line('M0-25V-2M-10-21Q-12.5-10-11-2M10-21Q12.5-10 11-2', '#B92B31', 2.4) + rect(-22, -4, 44, 11, 5.5, '#FFC83D') + oval(0, -30, 6, 6, '#FFC83D');
+export const scarf = (a, b) => path('M-38 28C-20 46 20 46 38 28L42 42C24 60-24 60-42 42Z', a) + line('M-22 40L-27 52M0 44V56M22 40L27 52', b, 5);
+export const scarfEnd = (a, b) => path('M-11 2L11-3L17 28L-1 32Z', a) + line('M-3 21L14.5 17', b, 5);          // hangs down from 19,44
 export const bowtie = () => path('M0 48L-22 36Q-27 48-22 60ZM0 48L22 36Q27 48 22 60Z', '#E5484D') + oval(0, 48, 6.5, 6.5, '#FFC83D');
 
 // what hangs from the ceiling
