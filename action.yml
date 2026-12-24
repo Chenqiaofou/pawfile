@@ -1,0 +1,19 @@
+name: pawfile
+description: A pet for your GitHub profile. It eats your commits, chases your stars and naps when you are away.
+author: Chenqiaofou
+branding: { icon: heart, color: orange }
+inputs:
+  pet:
+    description: cat, dog, penguin or sheep
+    default: cat
+  user:
+    description: whose pet it is, if not the owner of the repository
+  holidays:
+    description: write off, and it does not dress up for Christmas, New Year and Spring Festival
+    default: 'on'
+  token:
+    description: leave this out, the one that GitHub makes for every run is enough
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: src/action.js

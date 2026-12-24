@@ -1,0 +1,9 @@
+{
+  "name": "pawfile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A pet for your GitHub profile that eats your commits.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

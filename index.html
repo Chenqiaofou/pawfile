@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pawfile · a pet for your GitHub profile</title>
+<meta name="description" content="Type your GitHub name, see your pet, adopt it. It lives on your profile and eats your commits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23F7A452'%3E%3Cellipse cx='32' cy='43' rx='15' ry='12'/%3E%3Cellipse cx='13' cy='29' rx='6' ry='8'/%3E%3Cellipse cx='25' cy='18' rx='6' ry='8.5'/%3E%3Cellipse cx='39' cy='18' rx='6' ry='8.5'/%3E%3Cellipse cx='51' cy='29' rx='6' ry='8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root { --page: #fff; --soft: #f5f5f7; --text: #1d1d1f; --quiet: #6e6e73; --line: #d2d2d7; --blue: #0071e3; --on: #fff; color-scheme: light; }
+:root[data-dark] { --page: #0d1117; --soft: #1c1c1e; --text: #f5f5f7; --quiet: #a1a1a6; --line: #38383d; --blue: #0a84ff; --on: #3a3a3e; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; transition: background .3s; }
+main { max-width: 860px; margin: 0 auto; padding: 72px 24px 96px; }
+header { text-align: center; }
+h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
+.lead { color: var(--quiet); font-size: clamp(17px, 2.4vw, 21px); margin: 0 auto 32px; max-width: 34em; text-wrap: balance; white-space: pre-line; }
+form { display: flex; gap: 8px; max-width: 440px; margin: 0 auto 32px; }
+.name { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--soft); border-radius: 14px; padding: 0 16px; border: 2px solid transparent; transition: border-color .2s; }
+.name:focus-within { border-color: var(--blue); }
+.name span { color: var(--quiet); }
+input { flex: 1; min-width: 0; height: 48px; border: 0; background: none; color: inherit; font: inherit; outline: none; }
+button, .button { font: inherit; font-weight: 600; border: 0; border-radius: 14px; height: 52px; padding: 0 24px; cursor: pointer; background: var(--blue); color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: opacity .2s, transform .2s; }
+button:hover, .button:hover { opacity: .88; } button:active, .button:active { transform: scale(.98); } button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 50%, transparent); outline-offset: 2px; } input:focus-visible { outline: none; }
+.house { border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px 20px; }
+.house h2 { margin: 0 0 14px; font-size: 14px; font-weight: 600; } .house h2 span { color: var(--quiet); font-weight: 400; }
+#pet { display: block; width: 100%; aspect-ratio: 716/262; border-radius: 9px; }
+#why { text-align: center; margin: 18px 0 0; font-weight: 600; } #why:empty { display: none; }
+.pick { display: flex; justify-content: center; margin: 24px 0; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 12px; padding: 3px; }
+.segments button { height: 44px; padding: 0 18px; border-radius: 9px; background: none; color: var(--text); font-weight: 500; font-size: 15px; }
+.segments button[aria-pressed=true] { background: var(--on); box-shadow: 0 1px 4px #0002; font-weight: 600; }
+.next { text-align: center; } .next p { color: var(--quiet); font-size: 15px; margin: 12px auto 0; max-width: 36em; text-wrap: balance; }
+.steps { list-style: none; margin: 0 auto; padding: 0; max-width: 520px; text-align: left; } .steps li { display: flex; gap: 14px; align-items: center; padding: 14px 0; } .steps li + li { border-top: 1px solid var(--line); }
+.steps b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 14px; } .steps span { flex: 1; font-size: 15px; } .steps .button { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 12px; }
+footer { margin-top: 72px; text-align: center; color: var(--quiet); font-size: 14px; } footer a { color: inherit; }
+footer button { background: none; color: inherit; font-weight: 400; font-size: 14px; height: 44px; padding: 0 8px; text-decoration: underline; }
+@media (max-width: 520px) { main { padding: 40px 16px 64px; } .house { padding: 14px; border-radius: 16px; } .segments button { padding: 0 13px; } form button { padding: 0 18px; } .steps li { flex-wrap: wrap; } .steps .button { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <form id="ask"><label class="name"><span>github.com/</span><input id="name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" data-t-label="name"></label><button id="go" data-t="show"></button></form>
+  </header>
+  <section class="house"><h2 id="whose"></h2><img id="pet" alt=""><p id="why" aria-live="polite"></p></section>
+  <div class="pick"><div class="segments" role="group" id="pets"></div></div>
+  <section class="next" id="next" aria-live="polite"></section>
+  <footer><a href="https://github.com/Chenqiaofou/pawfile" data-t="code"></a> · <button id="tongue" type="button"></button> <button id="lamp" type="button"></button><p data-t="small"></p></footer>
+</main>
+<script type="module">
+import { draw, PETS } from './src/draw/index.js';
+import { mood } from './src/mood.js';
+import { holidayOn } from './src/days.js';
+import { ask, Trouble } from './src/facts.js';
+import { daysFromEvents, newFile, newHome } from './src/events.js';
+
+const WORDS = {
+  en: { title: 'A pet for your GitHub profile', lead: 'It eats your commits, chases your stars and naps when you are away.\nType your name and see how it is doing.', name: 'Your GitHub name', show: 'Show me', wait: 'Looking…',
+    cat: 'Cat', dog: 'Dog', penguin: 'Penguin', sheep: 'Sheep', adopt: 'Adopt', code: 'Code on GitHub', dark: 'Dark page', light: 'Light page', other: '中文',
+    small: 'This page only reads public data, right from your browser, and keeps nothing.',
+    hint: 'Opens GitHub with one new file, all filled in. Press Commit changes there, that is all.', opened: 'Press <b>Commit changes</b> on the page that just opened. Half a minute later your pet is home.', visit: 'Go to my profile',
+    first: 'Make a public repository with your own name. That is where GitHub keeps your profile text.', make: 'Make it', second: 'Add the pet: one file, all filled in. Press Commit changes.',
+    have: 'You already have a pet. To take another one, change the word after <code>pet:</code>.', edit: 'Open the file',
+    nobody: 'There is nobody with this name on GitHub.', organization: 'This is an organization. Pets live with people.', limited: 'GitHub wants a short break. The pet is ready anyway, you can adopt it now.', offline: 'GitHub did not answer. Try again in a moment.', bad: 'A GitHub name has letters, numbers and single hyphens.',
+    why: { dinner: 'Dinner time: you did something today.', trick: 'Full of energy: you have been busy for days.', treat: 'One of your pull requests was merged, so there is a treat.', birthday: 'Happy birthday to your account!', hello: 'You are back! It is very happy to see you.', idle: 'An ordinary day.', doze: 'A few quiet days: it is nodding off.', sleep: 'It has been quiet for a while: fast asleep. It will be glad when you come back.' } },
+  zh: { title: '在 GitHub 主页上养一只宠物', lead: '它吃你的提交，追你的星星，你不在就打个盹。\n输入用户名，看看你的那只在干什么。', name: '你的 GitHub 用户名', show: '看看', wait: '在看…',
+    cat: '小猫', dog: '小狗', penguin: '企鹅', sheep: '小羊', adopt: '领养', code: 'GitHub 上的代码', dark: '深色页面', light: '浅色页面', other: 'English',
+    small: '这个页面只在你的浏览器里读公开数据，什么都不保存。',
+    hint: '会打开 GitHub 的新文件页，内容都填好了，按一下 Commit changes 就行。', opened: '在刚打开的页面上按 <b>Commit changes</b>，半分钟后它就到家了。', visit: '去我的主页看看',
+    first: '先建一个和你用户名同名的公开仓库，GitHub 用它放个人主页。', make: '去新建', second: '把宠物放进去：一个文件，内容都填好了，按 Commit changes。',
+    have: '你已经有一只了。想换一只，就改文件里 <code>pet:</code> 后面那个词。', edit: '打开那个文件',
+    nobody: 'GitHub 上没有这个用户。', organization: '这是组织账号，宠物只住在个人主页。', limited: 'GitHub 让歇一会儿再查。不影响领养，现在就可以领。', offline: 'GitHub 没有回应，等一下再试。', bad: '用户名只有字母、数字和单个短横线。',
+    why: { dinner: '开饭了：你今天有动静。', trick: '精神很好：你这些天都在忙。', treat: '你有 PR 被合并了，它得到一份好吃的。', birthday: '今天是你注册 GitHub 的周年！', hello: '你回来了！它特别高兴。', idle: '普通的一天。', doze: '安静了几天，它在打瞌睡。', sleep: '安静了一阵子，它盖着毯子睡着了。你回来它会很高兴。' } },
+};
+const $ = id => document.getElementById(id), root = document.documentElement;
+let tongue = /^zh/i.test(navigator.language) ? 'zh' : 'en', dark = matchMedia('(prefers-color-scheme: dark)').matches, pet = 'cat', who = null, state = { scene: 'dinner', meal: 6 }, picture = '', opened = false, trouble = null;
+const w = key => WORDS[tongue][key], today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+state.holiday = holidayOn(today()); state.year = +today().slice(0, 4);
+
+function show() {
+  root.lang = tongue === 'zh' ? 'zh-CN' : 'en'; root.toggleAttribute('data-dark', dark);
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = w(e.dataset.t);
+  $('name').setAttribute('aria-label', w('name')); $('name').placeholder = tongue === 'zh' ? '用户名' : 'your-name';
+  $('tongue').textContent = w('other'); $('lamp').textContent = w(dark ? 'light' : 'dark');
+  URL.revokeObjectURL(picture); const svg = draw({ ...state, pet, dark }); picture = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  $('pet').src = picture; $('pet').alt = svg.match(/aria-label="([^"]+)"/)[1];
+  const name = who?.login || (tongue === 'zh' ? '你的用户名' : 'your-name'); $('whose').innerHTML = ''; $('whose').append(name, Object.assign(document.createElement('span'), { textContent: ' / README.md' }));
+  $('why').textContent = trouble ? w(trouble) : who?.known ? w('why')[state.scene] : '';
+  $('pets').replaceChildren(...Object.keys(PETS).map(k => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: w(k), onclick: () => { pet = k; show(); } }); b.setAttribute('aria-pressed', k === pet); return b; }));
+  next();
+}
+const link = (href, text, then) => { const a = Object.assign(document.createElement('a'), { className: 'button', href, target: '_blank', rel: 'noopener', textContent: text }); if (then) a.addEventListener('click', () => setTimeout(then, 300)); return a; };
+const say = html => Object.assign(document.createElement('p'), { innerHTML: html });
+function next() {
+  const box = $('next'); box.replaceChildren(); if (!who) return;
+  const file = newFile(who.login, who.branch || 'main', pet), home = `https://github.com/${who.login}`;
+  if (who.has) return box.append(link(`${home}/${who.login}/edit/${who.branch}/.github/workflows/pet.yml`, w('edit')), say(w('have')));
+  if (who.home === false) {
+    const step = (n, text, button) => { const li = document.createElement('li'); li.append(Object.assign(document.createElement('b'), { textContent: n }), Object.assign(document.createElement('span'), { textContent: text }), button); return li; };
+    const ol = Object.assign(document.createElement('ol'), { className: 'steps' }); ol.append(step(1, w('first'), link(newHome(who.login), w('make'))), step(2, w('second'), link(file, w('adopt'), () => { opened = true; next(); }))); box.append(ol);
+  } else if (!opened) box.append(link(file, w('adopt'), () => { opened = true; next(); }), say(w('hint')));
+  if (opened) box.append(link(home, w('visit')), say(w('opened')));
+}
+
+$('ask').addEventListener('submit', async e => {
+  e.preventDefault(); const name = $('name').value.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0]; if (!name) return $('name').focus();
+  opened = false; trouble = null; who = null;
+  if (!/^[a-z\d](?:[a-z\d]|-(?=[a-z\d]))*(_[a-z\d]+)?$/i.test(name)) { trouble = 'bad'; return show(); }
+  $('go').disabled = true; $('go').textContent = w('wait');
+  const API = 'https://api.github.com', once = { tries: 2, pause: 600 }, maybe = p => p.then(v => v, e => { if (e.status === 404) return null; throw e; });
+  try {
+    const person = await ask(`${API}/users/${name}`, once).catch(e => { throw e.status === 404 ? new Trouble('nobody') : e; });
+    if (person.type === 'Organization') throw new Trouble('organization');
+    const login = person.login, now = Date.now(), offset = -new Date().getTimezoneOffset(), since = new Date(now - 2 * 864e5).toISOString().slice(0, 10);
+    const [events, repo, file, merged] = await Promise.all([
+      ask(`${API}/users/${login}/events/public?per_page=100`, once).then(async first => first.length < 100 ? first : first.concat(...await Promise.all([2, 3].map(n => ask(`${API}/users/${login}/events/public?per_page=100&page=${n}`, once).catch(() => []))))),
+      maybe(ask(`${API}/repos/${login}/${login}`, once)), maybe(ask(`${API}/repos/${login}/${login}/contents/.github/workflows/pet.yml`, once)),
+      ask(`${API}/search/issues?q=${encodeURIComponent(`type:pr author:${login} merged:>=${since}`)}&per_page=5`, once).catch(() => null)]);
+    state = mood({ now, offset, days: daysFromEvents(events, offset), made: person.created_at, stars: [], merged: merged?.items?.map(i => i.pull_request?.merged_at).filter(Boolean).sort().pop() || null, adopted: '2000-01-01T00:00:00Z' });
+    who = { login, known: true, home: !!repo, branch: repo?.default_branch || 'main', has: !!file && /pawfile/.test(atob((file.content || '').replace(/\s/g, ''))) };
+  } catch (e) {
+    trouble = ['nobody', 'organization', 'limited'].includes(e.kind) ? e.kind : e.kind === 'refused' ? 'limited' : 'offline';
+    if (trouble === 'limited') who = { login: name, known: false };
+  }
+  $('go').disabled = false; show();
+});
+$('tongue').onclick = () => { tongue = tongue === 'zh' ? 'en' : 'zh'; show(); };
+$('lamp').onclick = () => { dark = !dark; show(); };
+show();
+</script>
+</body>
+</html>
