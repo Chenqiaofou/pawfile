@@ -1,0 +1,12 @@
+# A real run on GitHub, by hand: the published pawfile draws the pet of this repository into the branch `pet`
+name: real
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  pet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Chenqiaofou/pawfile@v1
+        with:
+          pet: cat
