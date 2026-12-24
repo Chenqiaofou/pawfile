@@ -35,7 +35,7 @@ export async function run({ repo, user, pet: asked = 'cat', holidays = 'on', tok
     if (first) { await save(); ({ readme, not } = profile ? await place.welcome({ branch }) : { readme: 'by hand' }); }      // first the picture, then the line that shows it
     const pasted = !first && readme === 'by hand' && (await place.welcome({ look: true })).readme === 'there'; if (pasted) readme = 'done';
     if (first || changed || pasted) await save();
-    return { ok: true, scene: m.scene, saved: first || changed || pasted, words: why(m)[0], summary: report(m, { repo, pet, asked, readme: first || readme === 'by hand' ? readme : null, not, hidden, profile, pets: Object.keys(PETS) }) };
+    return { ok: true, scene: m.scene, saved: first || changed || pasted, words: why(m)[0], source: facts.source || 'nowhere, GitHub did not answer', summary: report(m, { repo, pet, asked, readme: first || readme === 'by hand' ? readme : null, not, hidden, profile, pets: Object.keys(PETS) }) };
   } catch (e) {
     const kind = !(e instanceof Trouble) ? 'other' : e.kind === 'refused' && (e.status === 403 || e.status === 401) ? 'permission' : ['offline', 'limited'].includes(e.kind) ? 'later' : ['organization', 'nobody', 'taken'].includes(e.kind) ? e.kind : 'other';
     return { ok: kind === 'later', kind, saved: false, words: e.message, summary: trouble(kind, { user, message: String(e.message).replace(/[`\n]/g, ' ').slice(0, 300) }) };
@@ -46,6 +46,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const input = name => process.env[`INPUT_${name.toUpperCase()}`] || undefined;
   const r = await run({ repo: process.env.GITHUB_REPOSITORY, user: input('user'), pet: input('pet'), holidays: input('holidays'), token: input('token'), api: process.env.GITHUB_API_URL });
   console.log(r.words);
+  if (r.source) console.log(`What happened lately was read from ${r.source}.`);
+  if (r.ok && !r.kind) console.log(r.saved ? 'New pictures are saved.' : 'The pictures are still right, nothing to save.');
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, r.summary);
   if (r.kind) console.log(`::${r.ok ? 'warning' : 'error'} title=pawfile::${r.summary.split('\n')[0].replace('### ', '')}. Open the summary of this run to see what to do.`);
   process.exitCode = r.ok ? 0 : 1;

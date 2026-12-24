@@ -25,6 +25,21 @@ test('later: it lives with what happens, and does not save when nothing changed'
   assert.equal(G.commits, 1, 'and the README is never touched again');
 });
 
+test('pawfile draws in a new way: everybody gets the new pictures at the next run, though nothing happened', async () => {
+  const G = github(); await G.run(T0); await G.run(T0 + DAY); assert.equal((await G.run(T0 + DAY + HOUR)).saved, false);
+  // what an older pawfile left behind: the same scene, drawn differently
+  const now = { ...G.branch }, diary = JSON.parse(now['pet.json']), readme = G.readme;
+  Object.assign(G.branch, { 'pet-light.svg': '<svg>old</svg>', 'pet-dark.svg': '<svg>old</svg>', 'pet.json': JSON.stringify({ ...diary, print: '0123456789abcdef' }) });
+  const r = await G.run(T0 + DAY + 2 * HOUR); assert.equal(r.scene, diary.scene, 'the same scene'); assert.equal(r.saved, true);
+  assert.equal(G.branch['pet-light.svg'], now['pet-light.svg']); assert.equal(G.branch['pet-dark.svg'], now['pet-dark.svg']);
+  assert.equal(JSON.parse(G.branch['pet.json']).adopted, diary.adopted); assert.equal(G.readme, readme); assert.equal(G.commits, 1);
+  assert.equal((await G.run(T0 + DAY + 3 * HOUR)).saved, false, 'and only once');
+});
+
+test('the log says where the facts come from', async () => {
+  assert.match((await github().run(T0)).source, /^GitHub's API$/);
+});
+
 test('somebody who takes the line out of the README does not get it back', async () => {
   const G = github(); await G.run(T0); G.readme = '# Hello'; await G.run(T0 + DAY); assert.equal(G.readme, '# Hello');
 });

@@ -82,7 +82,7 @@ class Part {
 }
 
 export class Film {
-  constructor(id, seconds, poster = 0) { Object.assign(this, { id, seconds, poster, parts: [], cuts: new Set(), rules: [], names: 0, seen: new Map() }); }
+  constructor(id, seconds, poster = 0) { Object.assign(this, { id, seconds, poster, parts: [], cuts: new Set(), swaps: new Set(), rules: [], names: 0, seen: new Map() }); }
 
   part(name, at, ...inside) { const p = new Part(this, name, at, inside); this.parts.push(p); return p; }
 

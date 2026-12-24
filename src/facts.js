@@ -92,14 +92,15 @@ export async function fromPublicPages(login, now, { api = API, ...options } = {}
   return { login: person.login, made: person.created_at, days, stars: [], merged: latest((merged?.items || []).map(i => i.pull_request?.merged_at || i.closed_at)), offset: zoneOf(dates) };
 }
 
+// `source` says in a few words where the facts come from, for the log of the run
 export async function factsAbout(login, { token, now = Date.now(), ...options } = {}) {
-  if (!token) return fromPublicPages(login, now, options);
-  try { return await withToken(login, now, { ...options, token }); }
+  if (!token) return { ...await fromPublicPages(login, now, options), source: 'the public pages of GitHub' };
+  try { return { ...await withToken(login, now, { ...options, token }), source: "GitHub's API" }; }
   catch (first) {
     if (first.kind === 'nobody') {                                // an organization is "nobody" too: find out which
       const who = await ask(`${options.api || API}/users/${login}`, { ...options, token }).catch(() => null);
       throw who?.type === 'Organization' ? new Trouble('organization') : first;
     }
-    try { return await fromPublicPages(login, now, { ...options, token }); } catch { throw first; }
+    try { return { ...await fromPublicPages(login, now, { ...options, token }), source: `the public pages of GitHub, because the API said: ${String(first.message).replace(/\s+/g, ' ').slice(0, 160)}` }; } catch { throw first; }
   }
 }
