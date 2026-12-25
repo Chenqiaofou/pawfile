@@ -34,25 +34,40 @@ export function home(repo, { api = API, ...options }) {
   const at = path => `${api}/repos/${repo}${path}`, get = path => ask(at(path), options);
   const send = (method, path, body) => ask(at(path), { ...options, method, body: JSON.stringify(body) });
   const missing = p => p.catch(e => { if (e.status === 404) return null; throw e; });
+  const head = () => missing(get(`/git/ref/heads/${BRANCH}`));
+  let checked;
   return {
     async about() { const r = await get(''); return { branch: r.default_branch, hidden: r.private }; },
 
     // what was written down last time
     async diary() {
-      const f = await missing(get(`/contents/pet.json?ref=${BRANCH}`));
-      if (!f) return null;
-      try { return JSON.parse(decode(f.content)); } catch { return {}; }
+      const ref = await head();
+      if (!ref) return null;
+      // Check one revision. Replacing the tree would also remove any unrelated files.
+      const sha = ref.object.sha, { tree, truncated } = await get(`/git/trees/${sha}`);
+      const expected = ['README.md', 'pet-dark.svg', 'pet-light.svg', 'pet.json'];
+      if (truncated || tree.length !== expected.length ||
+          !expected.every(path => tree.some(e => e.path === path && e.mode === '100644'))) throw new Trouble('taken');
+      const f = await get(`/contents/pet.json?ref=${sha}`);
+      let diary;
+      try { diary = JSON.parse(decode(f.content)); } catch { throw new Trouble('taken'); }
+      if (!diary?.adopted || !diary.pet || !diary.scene || !/^[a-f0-9]{16}$/.test(diary.print)) throw new Trouble('taken');
+      checked = sha;
+      return diary;
     },
 
     async save(files, message) {
       const tree = await send('POST', '/git/trees', { tree: Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })) });
       const commit = await send('POST', '/git/commits', { message, tree: tree.sha, parents: [] });
-      const moved = await send('PATCH', `/git/refs/heads/${BRANCH}`, { sha: commit.sha, force: true }).catch(e => { if (e.status === 422 || e.status === 404) return null; throw e; });
-      if (!moved) await send('POST', '/git/refs', { ref: `refs/heads/${BRANCH}`, sha: commit.sha }).catch(e => { throw e.status === 422 ? new Trouble('taken') : e; });      // `pet/something` is in the way
+      if (checked) {
+        if ((await head())?.object.sha !== checked) throw new Trouble('taken');
+        await send('PATCH', `/git/refs/heads/${BRANCH}`, { sha: commit.sha, force: true });
+      } else {
+        // Create only. Someone else may have taken the name since we looked.
+        await send('POST', '/git/refs', { ref: `refs/heads/${BRANCH}`, sha: commit.sha }).catch(e => { throw e.status === 422 ? new Trouble('taken') : e; });
+      }
+      checked = commit.sha;
     },
-
-    // Is `pet` still free, or a branch of ours? Saving replaces everything in it
-    async free() { return !await missing(get(`/git/ref/heads/${BRANCH}`)); },
 
     // Puts the pet on top of the README, once. Only when every byte that is there now can be written back; in doubt it is left alone.
     // Returns { readme: 'there' | 'added' | 'made' | 'by hand', not: why it was left alone }

@@ -17,7 +17,6 @@ export async function run({ repo, user, pet: asked = 'cat', holidays = 'on', tok
   try {
     const { branch, hidden } = await place.about();
     diary = await place.diary();
-    if (!diary?.adopted && !await place.free()) throw new Trouble('taken');                  // somebody else's work is in that branch
     let facts, missed = null;
     try { facts = await factsAbout(user, { ...options, token, now }); }
     catch (e) {
