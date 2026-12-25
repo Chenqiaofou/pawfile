@@ -21,13 +21,14 @@ export function github({ readme = '# Hello', name = 'README.md', repo = 'mia/mia
     if (rest.startsWith('/contents/pet.json')) return G.branch?.['pet.json'] ? reply(200, { content: b64(G.branch['pet.json']) }) : reply(404);
     // like the real one: no text from 1 MB on, and a link looks like the file it leads to
     if (rest === '/readme') { const big = G.bytes?.length > 1024 * 1024; return G.bytes === null ? reply(404) : reply(200, { type: 'file', path: G.name, sha: 's', size: G.bytes.length, encoding: big ? 'none' : 'base64', content: big ? '' : b64(G.bytes).replace(/.{60}/g, '$&\n') }); }
+    if (rest === '/git/trees/' + (G.head || 'pet-head') && method === 'GET' && G.branch) return reply(200, { tree: Object.keys(G.branch).map(path => ({ path, mode: '100644' })), truncated: false });
     if (rest.startsWith('/git/trees/') && method === 'GET') { const at = G.name.lastIndexOf('/'); assert.equal(rest, '/git/trees/main' + (at < 0 ? '' : ':' + G.name.slice(0, at))); return reply(200, { tree: [{ path: 'src', mode: '040000', sha: 'd' }, { path: G.name.slice(at + 1), mode: link ? '120000' : '100644', sha: link ? 'l' : 's' }] }); }
-    if (rest === '/git/ref/heads/pet') return G.branch ? reply(200, { ref: 'refs/heads/pet' }) : reply(404);
+    if (rest === '/git/ref/heads/pet') return G.branch ? reply(200, { ref: 'refs/heads/pet', object: { sha: G.head || 'pet-head' } }) : reply(404);
     if (rest.startsWith('/contents/') && method === 'PUT') { if (protect) return reply(409, { message: 'protected' }); assert.equal(data.sha, G.bytes === null ? undefined : 's'); G.bytes = Buffer.from(data.content, 'base64'); G.commits++; return reply(200); }
     if (rest === '/git/trees') { const sha = 't' + Object.keys(G.trees).length; G.trees[sha] = Object.fromEntries(data.tree.map(f => [f.path, f.content])); return reply(201, { sha }); }
     if (rest === '/git/commits') { const sha = 'c' + Object.keys(G.made).length; G.made[sha] = G.trees[data.tree]; G.parents.push(data.parents.length); return reply(201, { sha }); }
-    if (rest === '/git/refs/heads/pet') { if (!G.branch) return reply(422, { message: 'Reference does not exist' }); assert.equal(data.force, true); G.branch = G.made[data.sha]; return reply(200); }
-    if (rest === '/git/refs') { assert.equal(data.ref, 'refs/heads/pet'); G.branch = G.made[data.sha]; return reply(201); }
+    if (rest === '/git/refs/heads/pet') { if (!G.branch) return reply(422, { message: 'Reference does not exist' }); assert.equal(data.force, true); G.branch = G.made[data.sha]; G.head = data.sha; return reply(200); }
+    if (rest === '/git/refs') { assert.equal(data.ref, 'refs/heads/pet'); G.branch = G.made[data.sha]; G.head = data.sha; return reply(201); }
     return reply(404);
   };
   G.run = (now, more = {}) => run({ repo, token: 't', now, pause: 1, fetch: G.fetch, ...more });
